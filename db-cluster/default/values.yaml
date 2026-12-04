@@ -1,11 +1,11 @@
 # ============================================================
 # DEFAULT cluster-wide values for db-cluster chart
-# These are the base values. Per-user files OVERRIDE these.
-# Source: db-cluster/values.yaml from ab-cluster infra-repo
+# These are the base values. Per-cluster/per-user files OVERRIDE these.
+# Source: databases/ha-cluster-database/db-cluster/values.yaml from a8s-blueprints infra-repo
 # ============================================================
 
 ingress:
-  className: nginx
+  className: traefik
 
 operatorNamespaces:
   externalSecrets: external-secrets
@@ -21,10 +21,9 @@ externalTcpProxy:
     repository: haproxy
     tag: "3.0-alpine"
   replicas: 1
-  nodeSelector:
-    kubernetes.io/hostname: worker03
-  clusterDomain: autonomous-istad.com
-  kubeClusterDomain: benzcluster
+  nodeSelector: {}
+  clusterDomain: seang.shop
+  kubeClusterDomain: cluster.local
   expose:
     postgresql: false
     mysql: false

@@ -4,22 +4,28 @@ metadata:
   name: user-db-clusters
   namespace: argocd
 spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
   generators:
     - git:
         repoURL: https://github.com/seang454/db-cluster-gitops.git
         revision: master
         directories:
-          - path: db-cluster/users/*/*/*
+          # Layout: db-cluster/clusters/<cluster-agent-name>/<namespace>/<release-name>/values.yaml
+          # Example: db-cluster/clusters/cluster-f9d11abb-d4d9-4d4b-b448-f95051e24352/team-alpha/pg-prod/values.yaml
+          - path: db-cluster/clusters/*/*/*
 
-  # Prevent stuck finalizer issue you just faced
   syncPolicy:
-    preserveResourcesOnDeletion: false   # ← deletes K8s resources when app is deleted
+    preserveResourcesOnDeletion: false
 
   template:
     metadata:
-      name: '{{path.basename}}'
+      name: '{{.path.basename}}'
+      # Placed in the target cluster's argocd-agent hub namespace (cluster-<uuid>)
+      # so argocd-agent-principal syncs it to that specific private spoke cluster.
+      namespace: '{{index .path.segments 2}}'
       finalizers:
-        - resources-finalizer.argocd.argoproj.io  # ← use simple finalizer, not foreground
+        - resources-finalizer.argocd.argoproj.io
     spec:
       project: default
 
@@ -28,17 +34,19 @@ spec:
           targetRevision: master
           ref: uservalues
 
-        - repoURL: https://github.com/seang454/ab-cluster.git
+        - repoURL: https://github.com/seang454/a8s-blueprints.git
           targetRevision: master
-          path: db-cluster
+          path: databases/ha-cluster-database/db-cluster
           helm:
-            releaseName: '{{path.basename}}'
+            releaseName: '{{.path.basename}}'
             valueFiles:
-              - $uservalues/{{path}}/values.yaml
+              - $uservalues/db-cluster/default/values.yaml
+              - $uservalues/{{.path.path}}/values.yaml
 
       destination:
-        server: https://34.142.132.80:6443
-        namespace: '{{path[3]}}'
+        # Matches Secret argocd/cluster-<uuid> (argocd-agent-resource-proxy) on Central Hub
+        name: '{{index .path.segments 2}}'
+        namespace: '{{index .path.segments 3}}'
 
       syncPolicy:
         automated:
@@ -46,5 +54,5 @@ spec:
           selfHeal: true
         syncOptions:
           - CreateNamespace=true
-          - PrunePropagationPolicy=foreground  # ← clean deletion order
-          - PruneLast=true                     # ← prune after all resources sync
+          - PrunePropagationPolicy=foreground
+          - PruneLast=true
