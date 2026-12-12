@@ -16,7 +16,9 @@ operatorNamespaces:
   k8ssandra: database-operators
 
 externalTcpProxy:
-  enabled: true
+  # Disabled in favor of the unified A8S Traefik DaemonSet (IngressRouteTCP)
+  # to avoid hostPort/hostNetwork collisions on 5432/3306/27017/6379/9042.
+  enabled: false
   image:
     repository: haproxy
     tag: "3.0-alpine"
@@ -30,6 +32,11 @@ externalTcpProxy:
     mongodb: false
     redis: false
     cassandra: false
+
+traefikTcpGateway:
+  enabled: true
+  clusterDomain: seang.shop
+  passthrough: true
 
 # All databases disabled by default — users enable what they need
 postgresql:
