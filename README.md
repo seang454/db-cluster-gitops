@@ -1,46 +1,25 @@
 # db-cluster-gitops
 
 GitOps repo for user database cluster deployments.
-Helm chart lives in: https://github.com/seang454/ab-cluster (db-cluster/)
 
-## Structure
-```
-apps/
-  applicationset.yaml            ← ONE ApplicationSet for ALL users (apply once)
+## How it works
+A8S (`dbaas-command`) writes two files per database, in one commit:
 
-db-cluster/
-  default/
-    values.yaml                  ← cluster-wide defaults (reference only)
-  users/
-    john/
-      values.yaml                ← John's config — Spring writes here
-    jane/
-      values.yaml                ← Jane's config — Spring writes here
-    <username>/
-      values.yaml                ← Spring creates this for every new user
-```
+| File | Purpose |
+|---|---|
+| `db-cluster/clusters/<cluster>/<namespace>/<release>/values.yaml` | The values for that database |
+| `apps/databases/<cluster>/<namespace>/<release>.yaml` | The Argo CD `Application` that releases it |
 
-## How it works (Option B — ApplicationSet)
+The root application syncs everything below `apps/`. Each database's `Application` is created in its target cluster's own namespace (`cluster-<uuid>`), where argocd-agent picks it up. It renders `databases/ha-cluster-database/db-cluster` from `a8s-blueprints` with `db-cluster/default/values.yaml` plus the database's own values.
 
-ArgoCD watches `db-cluster/users/*` in this repo.
-When Spring pushes a new `db-cluster/users/{username}/values.yaml`,
-ArgoCD automatically creates an Application for that user and syncs the cluster.
-**Spring never calls kubectl.**
+Do not replace this with an `ApplicationSet`: it always creates Applications in its own namespace (`argocd`), where the agents never see them.
 
-## One-time cluster setup
+## One-time setup on the central Argo CD
 ```bash
-kubectl apply -f apps/applicationset.yaml
+kubectl apply -f apps/root-app.yaml
 ```
-That's it. Never touch this again.
 
-## Adding a new user (Spring does this automatically)
-Spring Boot only needs to:
-1. Create `db-cluster/users/{username}/values.yaml`
-2. Git commit + push
+## Removing a database
+Delete it in A8S. By hand, delete both files in the same commit.
 
-ArgoCD detects the new folder and provisions the namespace + databases within ~30s (webhook) or ~2min (polling).
-
-## Removing a user
-Delete `db-cluster/users/{username}/` and push.
-ArgoCD prunes the Application and all resources in the namespace automatically
-(because `prune: true` is set in the ApplicationSet).
+These files contain database passwords, so keep this repository private.

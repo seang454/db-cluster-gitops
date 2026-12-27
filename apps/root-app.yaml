@@ -12,7 +12,10 @@ spec:
   source:
     repoURL: https://github.com/seang454/db-cluster-gitops.git
     targetRevision: master
-    path: apps    # ← points to your apps/ folder
+    path: apps
+    directory:
+      # One Application per database: apps/databases/<cluster>/<namespace>/.../<release>.yaml
+      recurse: true
 
   destination:
     server: https://kubernetes.default.svc
