@@ -20,7 +20,10 @@ spec:
 
   template:
     metadata:
-      name: '{{.path.basename}}'
+      # Applications share the target cluster's namespace, so the name must differ between
+      # workspaces: two databases called "postgres" would stop this whole ApplicationSet.
+      # The hash also keeps clusters apart from the other database ApplicationSet.
+      name: '{{ printf "%s-%s" (index .path.segments 3) .path.basename | trunc 50 | trimSuffix "-" }}-{{ sha256sum .path.path | trunc 8 }}'
       # Placed in the target cluster's argocd-agent hub namespace (cluster-<uuid>)
       # so argocd-agent-principal syncs it to that specific private spoke cluster.
       namespace: '{{index .path.segments 2}}'
