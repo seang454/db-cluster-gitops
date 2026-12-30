@@ -1,0 +1,39 @@
+# Managed by A8S (db-cluster-gitops)
+ingress:
+  className: "traefik"
+traefikTcpGateway:
+  enabled: false
+publicAccess:
+  enabled: true
+  host: "postgres-cluster-ws-seang-da9e24.c-d620b746.seang.shop"
+  port: 443
+postgresql:
+  enabled: true
+  cluster:
+    instances: 3
+    resources:
+      requests:
+        cpu: "200m"
+        memory: "512Mi"
+      limits:
+        cpu: "500m"
+        memory: "1Gi"
+    imageName: "ghcr.io/cloudnative-pg/postgresql:18"
+    bootstrap:
+      database: "mydb"
+      owner: "app_postgres"
+  storage:
+    size: "4Gi"
+    storageClass: "longhorn"
+    wal:
+      enabled: false
+  tls:
+    enabled: false
+  credentials:
+    superuser: "vpXbE4hyBbzarwLeABBcBLeL"
+    admin: "Seang@0405abc"
+  backup:
+    enabled: false
+  externalAccess:
+    enabled: false
+    publicHostnames: []
