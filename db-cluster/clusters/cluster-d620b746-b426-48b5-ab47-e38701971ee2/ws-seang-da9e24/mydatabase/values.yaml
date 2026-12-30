@@ -1,0 +1,36 @@
+# Managed by A8S (db-cluster-gitops)
+ingress:
+  className: "traefik"
+traefikTcpGateway:
+  enabled: false
+publicAccess:
+  enabled: true
+  host: "mydatabase-cluster-ws-seang-da9e24.c-d620b746.seang.shop"
+  port: 443
+mongodb:
+  enabled: true
+  cluster:
+    instances: 3
+    resources:
+      requests:
+        cpu: "200m"
+        memory: "768Mi"
+      limits:
+        cpu: "600m"
+        memory: "1536Mi"
+  storage:
+    size: "4Gi"
+    storageClass: "longhorn"
+  credentials:
+    databaseAdminUser: "databaseAdmin"
+    databaseAdminPassword: "Seang@0405abc"
+    clusterAdminPassword: "BuqXFE4cr4we2VSDDh7FNxXu"
+    userAdminPassword: "h7MgL6NBrnnJHMPokWd3PXdf"
+    clusterMonitorPassword: "iSyR7VCFk6wd6XX2oFHRZpdp"
+    backupPassword: "dcVTNESdRXHWzq9EhzknwTA5"
+    replicationKey: "Fxhgk6dxfs5Y5iZM7HtJqgKZ"
+  backup:
+    enabled: false
+  externalAccess:
+    enabled: false
+    publicHostnames: []
