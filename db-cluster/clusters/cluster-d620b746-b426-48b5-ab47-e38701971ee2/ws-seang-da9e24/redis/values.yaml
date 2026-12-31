@@ -1,0 +1,28 @@
+# Managed by A8S (db-cluster-gitops)
+ingress:
+  className: "traefik"
+traefikTcpGateway:
+  enabled: false
+publicAccess:
+  enabled: true
+  host: "redis-cluster-ws-seang-da9e24.c-d620b746.seang.shop"
+  port: 443
+redis:
+  enabled: true
+  cluster:
+    instances: 3
+    resources:
+      requests:
+        cpu: "75m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+  storage:
+    size: "3Gi"
+    storageClass: "longhorn"
+  auth:
+    password: "Seang@0405abc"
+  externalAccess:
+    enabled: false
+    publicHostnames: []
