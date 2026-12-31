@@ -1,0 +1,33 @@
+# Managed by A8S (db-cluster-gitops)
+ingress:
+  className: "traefik"
+traefikTcpGateway:
+  enabled: false
+publicAccess:
+  enabled: true
+  host: "casandra-cluster-ws-seang-da9e24.c-d620b746.seang.shop"
+  port: 31000
+cassandra:
+  enabled: true
+  cluster:
+    instances: 3
+    resources:
+      requests:
+        cpu: "300m"
+        memory: "768Mi"
+      limits:
+        cpu: "1000m"
+        memory: "2Gi"
+    config:
+      clusterName: "casandra-cassandra"
+  storage:
+    size: "4Gi"
+    storageClass: "longhorn"
+  credentials:
+    username: "app_casandra"
+    password: "Seang@0405abc"
+  backup:
+    enabled: false
+  externalAccess:
+    enabled: false
+    publicHostnames: []
